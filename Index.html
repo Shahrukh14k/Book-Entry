@@ -1,0 +1,2010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>📦 Courier Inventory</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#3b82f6">
+    <meta name="description" content="Mobile Courier Inventory Management with Cloud Sync & Photos">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/x-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📦</text></svg>">
+    
+    <!-- iOS PWA Support -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Courier Inventory">
+    
+    <!-- Fonts & Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ===== VARIABLES ===== */
+        :root {
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --secondary: #8b5cf6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #06b6d4;
+            --light: #f8fafc;
+            --dark: #1e293b;
+            --gray: #64748b;
+            --gray-light: #e2e8f0;
+            --card-bg: #ffffff;
+            --app-bg: #f1f5f9;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --radius: 12px;
+            --radius-sm: 8px;
+            --radius-lg: 16px;
+        }
+        
+        /* Dark mode */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --light: #0f172a;
+                --dark: #f1f5f9;
+                --gray: #94a3b8;
+                --gray-light: #334155;
+                --card-bg: #1e293b;
+                --app-bg: #0f172a;
+            }
+        }
+        
+        /* ===== BASE STYLES ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--app-bg);
+            color: var(--dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+            padding-bottom: env(safe-area-inset-bottom);
+            padding-top: env(safe-area-inset-top);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        /* ===== APP SHELL ===== */
+        .app-container {
+            max-width: 500px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background: var(--app-bg);
+            position: relative;
+        }
+        
+        /* Header */
+        .app-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 20px;
+            padding-top: calc(20px + env(safe-area-inset-top));
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .app-title {
+            font-size: 22px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .icon-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .icon-btn:active {
+            transform: scale(0.95);
+        }
+        
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            max-width: 500px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 16px;
+            border-top: 1px solid var(--gray-light);
+            z-index: 1000;
+            box-shadow: 0 -2px 20px rgba(0,0,0,0.05);
+            padding-bottom: calc(12px + env(safe-area-inset-bottom));
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            color: var(--gray);
+            text-decoration: none;
+            transition: all 0.2s;
+            min-width: 70px;
+        }
+        
+        .nav-item.active {
+            color: var(--primary);
+            background: rgba(59, 130, 246, 0.1);
+        }
+        
+        .nav-item i {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+        
+        .nav-item span {
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        /* ===== PAGES ===== */
+        .page {
+            display: none;
+            padding: 20px;
+            padding-bottom: 80px;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* ===== DASHBOARD PAGE ===== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 20px 0 30px;
+        }
+        
+        .stat-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            text-align: center;
+            transition: transform 0.2s;
+        }
+        
+        .stat-card:active {
+            transform: scale(0.98);
+        }
+        
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: var(--gray);
+            font-weight: 500;
+        }
+        
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 25px 0;
+        }
+        
+        .action-btn {
+            background: var(--card-bg);
+            border: none;
+            padding: 20px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--dark);
+            text-decoration: none;
+        }
+        
+        .action-btn i {
+            font-size: 24px;
+            color: var(--primary);
+        }
+        
+        .action-btn span {
+            font-weight: 600;
+            font-size: 15px;
+        }
+        
+        .action-btn:active {
+            transform: scale(0.98);
+        }
+        
+        .recent-activity {
+            margin-top: 30px;
+        }
+        
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        /* ===== ENTRIES PAGE ===== */
+        .search-bar {
+            position: sticky;
+            top: 90px;
+            z-index: 50;
+            margin-bottom: 20px;
+            background: var(--app-bg);
+            padding: 5px 0;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 16px 20px;
+            padding-left: 48px;
+            border: none;
+            border-radius: var(--radius);
+            background: var(--card-bg);
+            box-shadow: var(--shadow);
+            font-size: 16px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'%3E%3C/circle%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'%3E%3C/line%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: 16px center;
+            background-size: 20px;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+        
+        .filter-tabs {
+            display: flex;
+            overflow-x: auto;
+            gap: 10px;
+            margin: 15px 0 20px;
+            padding-bottom: 10px;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .filter-tabs::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .filter-tab {
+            padding: 10px 20px;
+            background: var(--card-bg);
+            border: none;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--gray);
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: var(--shadow);
+        }
+        
+        .filter-tab.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .entries-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .entry-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            transition: all 0.2s;
+            position: relative;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .entry-card:active {
+            transform: scale(0.99);
+        }
+        
+        .entry-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+        
+        .entry-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .entry-details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+        
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        
+        .detail-label {
+            font-size: 12px;
+            color: var(--gray);
+            font-weight: 500;
+        }
+        
+        .detail-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .item-type-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin: 10px 0;
+        }
+        
+        .item-tag {
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 11px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .item-tag.gift { background: #fce7f3; color: #be185d; }
+        .item-tag.books { background: #dbeafe; color: #1d4ed8; }
+        .item-tag.others { background: #fef3c7; color: #d97706; }
+        .item-tag.electronics { background: #dcfce7; color: #16a34a; }
+        .item-tag.documents { background: #e0e7ff; color: #4f46e5; }
+        .item-tag.clothing { background: #fef3c7; color: #d97706; }
+        .item-tag.food { background: #f0f9ff; color: #0ea5e9; }
+        .item-tag.medical { background: #fef2f2; color: #dc2626; }
+        
+        .entry-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 15px;
+            border-top: 1px solid var(--gray-light);
+        }
+        
+        .entry-date {
+            font-size: 12px;
+            color: var(--gray);
+        }
+        
+        .entry-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .action-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--gray-light);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gray);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+        
+        .action-icon:active {
+            transform: scale(0.9);
+        }
+        
+        /* ===== ADD ENTRY PAGE ===== */
+        .form-container {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+        }
+        
+        .form-group {
+            margin-bottom: 24px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid var(--gray-light);
+            border-radius: var(--radius);
+            font-size: 16px;
+            background: var(--card-bg);
+            color: var(--dark);
+            transition: all 0.2s;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+        
+        select.form-control {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            background-size: 20px;
+            padding-right: 50px;
+        }
+        
+        /* Multiple Selection Checkboxes */
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 8px;
+        }
+        
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            background: var(--gray-light);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+        }
+        
+        .checkbox-label:hover {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .checkbox-label input {
+            display: none;
+        }
+        
+        .checkbox-label .checkmark {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--gray);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        
+        .checkbox-label input:checked + .checkmark {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+        
+        .checkbox-label input:checked + .checkmark:after {
+            content: '✓';
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        .selected-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        
+        /* Photo Upload */
+        .photo-upload-container {
+            border: 2px dashed var(--gray-light);
+            border-radius: var(--radius);
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 8px;
+        }
+        
+        .photo-upload-container:hover {
+            border-color: var(--primary);
+            background: rgba(59, 130, 246, 0.05);
+        }
+        
+        .photo-upload-container i {
+            font-size: 48px;
+            color: var(--gray);
+            margin-bottom: 10px;
+        }
+        
+        .photo-preview {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .photo-thumbnail {
+            width: 80px;
+            height: 80px;
+            border-radius: var(--radius-sm);
+            object-fit: cover;
+            position: relative;
+        }
+        
+        .remove-photo {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            width: 24px;
+            height: 24px;
+            background: var(--danger);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            cursor: pointer;
+            border: 2px solid white;
+        }
+        
+        /* ===== REPORTS PAGE ===== */
+        .reports-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .report-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+        
+        .chart-container {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: var(--shadow);
+        }
+        
+        /* ===== MODALS ===== */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 20px;
+            animation: fadeIn 0.3s;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 400px;
+            max-height: 90vh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            animation: slideUp 0.3s;
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .modal-header {
+            padding: 24px 24px 16px;
+            border-bottom: 1px solid var(--gray-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+        
+        .modal-body {
+            padding: 24px;
+        }
+        
+        .modal-footer {
+            padding: 16px 24px 24px;
+            border-top: 1px solid var(--gray-light);
+            display: flex;
+            gap: 12px;
+        }
+        
+        .btn {
+            padding: 14px 24px;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex: 1;
+            text-align: center;
+        }
+        
+        .btn:active {
+            transform: scale(0.98);
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-outline {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+        
+        /* ===== NOTIFICATIONS ===== */
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--dark);
+            color: white;
+            padding: 16px 24px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            z-index: 3000;
+            animation: toastIn 0.3s, toastOut 0.3s 2.7s;
+            max-width: 90%;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        @keyframes toastIn {
+            from { transform: translateX(-50%) translateY(50px); opacity: 0; }
+            to { transform: translateX(-50%) translateY(0); opacity: 1; }
+        }
+        
+        @keyframes toastOut {
+            from { transform: translateX(-50%) translateY(0); opacity: 1; }
+            to { transform: translateX(-50%) translateY(50px); opacity: 0; }
+        }
+        
+        /* ===== EMPTY STATES ===== */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--gray);
+        }
+        
+        .empty-state i {
+            font-size: 60px;
+            margin-bottom: 20px;
+            color: var(--gray-light);
+        }
+        
+        .empty-state h3 {
+            font-size: 20px;
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+        
+        /* ===== LOADING ===== */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid var(--gray-light);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 500px) {
+            .app-container {
+                max-width: 100%;
+            }
+            
+            .page {
+                padding-left: 16px;
+                padding-right: 16px;
+            }
+            
+            .stat-card, .action-btn {
+                padding: 16px;
+            }
+            
+            .checkbox-group {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- App Container -->
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <div class="app-title">
+                    <i class="fas fa-box"></i>
+                    <span id="headerTitle">Courier Inventory</span>
+                </div>
+                <div class="header-actions">
+                    <button class="icon-btn" onclick="toggleTheme()">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <button class="icon-btn" onclick="showSyncStatus()">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Pages -->
+        <main id="pages">
+            <!-- Dashboard Page -->
+            <section id="dashboard-page" class="page active">
+                <div class="stats-grid">
+                    <div class="stat-card" onclick="switchPage('entries')">
+                        <div class="stat-value" id="totalEntries">0</div>
+                        <div class="stat-label">Total Entries</div>
+                    </div>
+                    <div class="stat-card" onclick="switchPage('entries', 'today')">
+                        <div class="stat-value" id="todayEntries">0</div>
+                        <div class="stat-label">Today's Entries</div>
+                    </div>
+                    <div class="stat-card" onclick="showByCourier()">
+                        <div class="stat-value" id="courierCount">0</div>
+                        <div class="stat-label">Couriers</div>
+                    </div>
+                    <div class="stat-card" onclick="showByItemType()">
+                        <div class="stat-value" id="itemTypeCount">0</div>
+                        <div class="stat-label">Item Types</div>
+                    </div>
+                </div>
+                
+                <div class="quick-actions">
+                    <button class="action-btn" onclick="switchPage('add-entry')">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>New Entry</span>
+                    </button>
+                    <button class="action-btn" onclick="switchPage('reports')">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Reports</span>
+                    </button>
+                    <button class="action-btn" onclick="takePhoto()">
+                        <i class="fas fa-camera"></i>
+                        <span>Take Photo</span>
+                    </button>
+                    <button class="action-btn" onclick="exportData()">
+                        <i class="fas fa-file-export"></i>
+                        <span>Export Data</span>
+                    </button>
+                </div>
+                
+                <div class="recent-activity">
+                    <h3 class="section-title">
+                        <i class="fas fa-history"></i>
+                        Recent Entries
+                    </h3>
+                    <div id="recentEntries">
+                        <!-- Recent entries will be loaded here -->
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Entries Page -->
+            <section id="entries-page" class="page">
+                <div class="search-bar">
+                    <input type="text" class="search-input" id="searchInput" placeholder="Search entries..." oninput="searchEntries()">
+                </div>
+                
+                <div class="filter-tabs">
+                    <button class="filter-tab active" onclick="filterEntries('all')">All</button>
+                    <button class="filter-tab" onclick="filterEntries('today')">Today</button>
+                    <button class="filter-tab" onclick="filterEntries('week')">This Week</button>
+                    <button class="filter-tab" onclick="filterEntries('month')">This Month</button>
+                </div>
+                
+                <div class="entries-list" id="entriesList">
+                    <!-- Entries will be loaded here -->
+                </div>
+            </section>
+            
+            <!-- Add Entry Page -->
+            <section id="add-entry-page" class="page">
+                <div style="margin-bottom: 25px;">
+                    <h2 style="color: var(--dark); margin-bottom: 10px; font-size: 24px;">New Courier Entry</h2>
+                    <p style="color: var(--gray);">Add inventory details with photos</p>
+                </div>
+                
+                <div class="form-container">
+                    <form id="entryForm">
+                        <!-- Courier Name -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-truck"></i>
+                                Courier Name *
+                            </label>
+                            <select class="form-control" id="courierName" required>
+                                <option value="">Select Courier</option>
+                                <option value="SA">SA Courier</option>
+                                <option value="AJR">AJR Express</option>
+                                <option value="Sundarban">Sundarban Courier</option>
+                                <option value="Pathao">Pathao Courier</option>
+                                <option value="RedX">RedX</option>
+                                <option value="eCourier">eCourier</option>
+                                <option value="Paperfly">Paperfly</option>
+                                <option value="Delivery Tiger">Delivery Tiger</option>
+                                <option value="Steadfast">Steadfast</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Program Name -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-project-diagram"></i>
+                                Program Name *
+                            </label>
+                            <input type="text" class="form-control" id="programName" 
+                                   placeholder="Enter program name" required>
+                        </div>
+                        
+                        <!-- Quantity -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-boxes"></i>
+                                Quantity *
+                            </label>
+                            <input type="number" class="form-control" id="quantity" 
+                                   placeholder="0" min="1" required>
+                        </div>
+                        
+                        <!-- Date -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-calendar"></i>
+                                Date *
+                            </label>
+                            <input type="date" class="form-control" id="entryDate" required>
+                        </div>
+                        
+                        <!-- Item Type (Multiple Selection) -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-tags"></i>
+                                Item Type (Select Multiple) *
+                            </label>
+                            <div class="checkbox-group" id="itemTypeCheckboxes">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="itemType" value="Gift">
+                                    <span class="checkmark"></span>
+                                    <span>🎁 Gift</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="itemType" value="Books">
+                                    <span class="checkmark"></span>
+                                    <span>📚 Books</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="itemType" value="Electronics">
+                                    <span class="checkmark"></span>
+                                    <span>💻 Electronics</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="itemType" value="Clothing">
+                                    <span class="checkmark"></span>
+                                    <span>👕 Clothing</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="itemType" value="Documents">
+                                    <span class="checkmark"></span>
+                                    <span>📄 Documents</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="itemType" value="Food">
+                                    <span class="checkmark"></span>
+                                    <span>🍎 Food Items</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="itemType" value="Medical">
+                                    <span class="checkmark"></span>
+                                    <span>🏥 Medical Supplies</span>
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="itemType" value="Others">
+                                    <span class="checkmark"></span>
+                                    <span>📦 Others</span>
+                                </label>
+                            </div>
+                            <div class="selected-tags" id="selectedTags"></div>
+                        </div>
+                        
+                        <!-- Photo Upload -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-camera"></i>
+                                Upload Photos (Optional)
+                            </label>
+                            <div class="photo-upload-container" onclick="document.getElementById('photoUpload').click()">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <p style="color: var(--gray); margin-bottom: 5px;">Tap to upload photos</p>
+                                <small style="color: var(--gray);">Take photo or select from gallery</small>
+                            </div>
+                            <input type="file" id="photoUpload" accept="image/*" capture="environment" multiple 
+                                   style="display: none;" onchange="handlePhotoUpload(event)">
+                            <div class="photo-preview" id="photoPreview"></div>
+                        </div>
+                        
+                        <!-- Notes -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-sticky-note"></i>
+                                Notes (Optional)
+                            </label>
+                            <textarea class="form-control" id="entryNotes" 
+                                      rows="3" placeholder="Additional notes..."></textarea>
+                        </div>
+                        
+                        <!-- Delivery Address -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-map-marker-alt"></i>
+                                Delivery Address (Optional)
+                            </label>
+                            <textarea class="form-control" id="deliveryAddress" 
+                                      rows="2" placeholder="Delivery address..."></textarea>
+                        </div>
+                        
+                        <!-- Submit Button -->
+                        <div style="margin-top: 40px;">
+                            <button type="button" class="btn btn-primary" onclick="saveEntry()" style="width: 100%; padding: 18px;">
+                                <i class="fas fa-save"></i> Save Entry
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+            
+            <!-- Reports Page -->
+            <section id="reports-page" class="page">
+                <div style="margin-bottom: 25px;">
+                    <h2 style="color: var(--dark); margin-bottom: 10px; font-size: 24px;">Inventory Reports</h2>
+                    <p style="color: var(--gray);">Analytics and insights</p>
+                </div>
+                
+                <div class="reports-grid">
+                    <div class="report-card" onclick="showCourierReport()">
+                        <div style="font-size: 32px; color: var(--primary); margin-bottom: 10px;">
+                            <i class="fas fa-truck"></i>
+                        </div>
+                        <div style="font-weight: 600; color: var(--dark);">By Courier</div>
+                    </div>
+                    
+                    <div class="report-card" onclick="showProgramReport()">
+                        <div style="font-size: 32px; color: var(--secondary); margin-bottom: 10px;">
+                            <i class="fas fa-project-diagram"></i>
+                        </div>
+                        <div style="font-weight: 600; color: var(--dark);">By Program</div>
+                    </div>
+                    
+                    <div class="report-card" onclick="showItemTypeReport()">
+                        <div style="font-size: 32px; color: var(--success); margin-bottom: 10px;">
+                            <i class="fas fa-tag"></i>
+                        </div>
+                        <div style="font-weight: 600; color: var(--dark);">By Item Type</div>
+                    </div>
+                    
+                    <div class="report-card" onclick="showDateReport()">
+                        <div style="font-size: 32px; color: var(--warning); margin-bottom: 10px;">
+                            <i class="fas fa-calendar"></i>
+                        </div>
+                        <div style="font-weight: 600; color: var(--dark);">By Date</div>
+                    </div>
+                </div>
+                
+                <div class="chart-container">
+                    <h3 style="margin-bottom: 20px; color: var(--dark);">Monthly Summary</h3>
+                    <div id="monthlyChart" style="height: 200px;">
+                        <!-- Chart will be generated here -->
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <a href="#" class="nav-item active" onclick="switchPage('dashboard')">
+                <i class="fas fa-home"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="#" class="nav-item" onclick="switchPage('entries')">
+                <i class="fas fa-list"></i>
+                <span>Entries</span>
+            </a>
+            <a href="#" class="nav-item" onclick="switchPage('add-entry')">
+                <i class="fas fa-plus"></i>
+                <span>Add</span>
+            </a>
+            <a href="#" class="nav-item" onclick="switchPage('reports')">
+                <i class="fas fa-chart-bar"></i>
+                <span>Reports</span>
+            </a>
+        </nav>
+    </div>
+    
+    <!-- Entry Detail Modal -->
+    <div class="modal" id="entryDetailModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Entry Details</h3>
+                <button class="icon-btn" onclick="closeModal('entryDetailModal')" style="background: transparent; color: var(--gray);">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="entryDetailContent">
+                <!-- Entry details will be inserted here -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="editEntry()">Edit</button>
+                <button class="btn btn-primary" onclick="deleteEntry()">Delete</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Photo Viewer Modal -->
+    <div class="modal" id="photoViewerModal">
+        <div class="modal-content" style="max-width: 90%; background: black;">
+            <div class="modal-header" style="border-bottom: 1px solid #333;">
+                <h3 class="modal-title" style="color: white;">Photo Viewer</h3>
+                <button class="icon-btn" onclick="closeModal('photoViewerModal')" style="background: rgba(255,255,255,0.1); color: white;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" style="padding: 0; text-align: center;">
+                <img id="viewerImage" src="" style="max-width: 100%; max-height: 70vh; object-fit: contain;">
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-storage.js"></script>
+    
+    <!-- App JavaScript -->
+    <script>
+        // ===== FIREBASE CONFIG =====
+        const firebaseConfig = {
+            apiKey: "AIzaSyCQv_n2k5Wz6p_3Nq4B7J8T9K0L1M2N3O4P",
+            authDomain: "courier-inventory-app.firebaseapp.com",
+            databaseURL: "https://courier-inventory-app-default-rtdb.firebaseio.com",
+            projectId: "courier-inventory-app",
+            storageBucket: "courier-inventory-app.appspot.com",
+            messagingSenderId: "123456789012",
+            appId: "1:123456789012:web:abcdef1234567890"
+        };
+        
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+        const storage = firebase.storage();
+        
+        // ===== APP STATE =====
+        let entries = [];
+        let currentUser = null;
+        let currentFilter = 'all';
+        let currentEntryId = null;
+        let uploadedPhotos = [];
+        
+        // ===== INITIALIZATION =====
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize user
+            initUser();
+            
+            // Set default date to today
+            document.getElementById('entryDate').valueAsDate = new Date();
+            
+            // Load entries
+            loadEntries();
+            
+            // Setup event listeners
+            setupEventListeners();
+            
+            // Update selected tags display
+            updateSelectedTags();
+        });
+        
+        function initUser() {
+            // Generate or retrieve user ID
+            let userId = localStorage.getItem('courierUserId');
+            if (!userId) {
+                userId = 'user_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+                localStorage.setItem('courierUserId', userId);
+            }
+            currentUser = userId;
+        }
+        
+        function loadEntries() {
+            showLoading('entriesList');
+            showLoading('recentEntries');
+            
+            // Try to load from Firebase
+            database.ref('entries/' + currentUser).once('value')
+                .then(snapshot => {
+                    const data = snapshot.val();
+                    if (data) {
+                        entries = Object.values(data);
+                        // Add IDs back
+                        Object.keys(data).forEach((key, index) => {
+                            entries[index].id = key;
+                        });
+                    } else {
+                        entries = [];
+                    }
+                    
+                    renderEntries();
+                    updateDashboard();
+                    renderRecentEntries();
+                    showToast('Data loaded successfully', 'success');
+                })
+                .catch(error => {
+                    console.error('Error loading entries:', error);
+                    showToast('Failed to load data', 'error');
+                });
+        }
+        
+        // ===== ENTRY MANAGEMENT =====
+        function saveEntry() {
+            const courierName = document.getElementById('courierName').value;
+            const programName = document.getElementById('programName').value.trim();
+            const quantity = parseInt(document.getElementById('quantity').value);
+            const entryDate = document.getElementById('entryDate').value;
+            const entryNotes = document.getElementById('entryNotes').value.trim();
+            const deliveryAddress = document.getElementById('deliveryAddress').value.trim();
+            
+            // Get selected item types
+            const selectedItemTypes = Array.from(document.querySelectorAll('input[name="itemType"]:checked'))
+                .map(checkbox => checkbox.value);
+            
+            // Validation
+            if (!courierName || !programName || !quantity || !entryDate || selectedItemTypes.length === 0) {
+                showToast('Please fill all required fields', 'error');
+                return;
+            }
+            
+            if (quantity <= 0) {
+                showToast('Quantity must be greater than 0', 'error');
+                return;
+            }
+            
+            // Show loading
+            showToast('Saving entry...', 'info');
+            
+            // Upload photos first if any
+            uploadPhotos().then(photoUrls => {
+                const newEntry = {
+                    id: generateId(),
+                    courierName: courierName,
+                    programName: programName,
+                    quantity: quantity,
+                    date: entryDate,
+                    itemTypes: selectedItemTypes,
+                    photos: photoUrls,
+                    notes: entryNotes,
+                    deliveryAddress: deliveryAddress,
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                };
+                
+                // Save to Firebase
+                database.ref('entries/' + currentUser + '/' + newEntry.id).set(newEntry)
+                    .then(() => {
+                        entries.push(newEntry);
+                        renderEntries();
+                        updateDashboard();
+                        renderRecentEntries();
+                        
+                        // Clear form
+                        document.getElementById('entryForm').reset();
+                        document.getElementById('entryDate').valueAsDate = new Date();
+                        uploadedPhotos = [];
+                        updatePhotoPreview();
+                        updateSelectedTags();
+                        
+                        showToast('Entry saved successfully!', 'success');
+                        switchPage('entries');
+                    })
+                    .catch(error => {
+                        console.error('Error saving entry:', error);
+                        showToast('Failed to save entry', 'error');
+                    });
+            }).catch(error => {
+                console.error('Error uploading photos:', error);
+                showToast('Failed to upload photos', 'error');
+            });
+        }
+        
+        function uploadPhotos() {
+            if (uploadedPhotos.length === 0) return Promise.resolve([]);
+            
+            const uploadPromises = uploadedPhotos.map((photo, index) => {
+                return new Promise((resolve, reject) => {
+                    const photoId = generateId();
+                    const storageRef = storage.ref(`photos/${currentUser}/${photoId}`);
+                    
+                    // Convert base64 to blob
+                    const blob = base64ToBlob(photo.data);
+                    
+                    // Upload to Firebase Storage
+                    storageRef.put(blob).then(snapshot => {
+                        snapshot.ref.getDownloadURL().then(url => {
+                            resolve({
+                                url: url,
+                                name: photo.name || `photo_${index + 1}.jpg`
+                            });
+                        }).catch(reject);
+                    }).catch(reject);
+                });
+            });
+            
+            return Promise.all(uploadPromises);
+        }
+        
+        function base64ToBlob(base64) {
+            const byteCharacters = atob(base64.split(',')[1]);
+            const byteNumbers = new Array(byteCharacters.length);
+            for (let i = 0; i < byteCharacters.length; i++) {
+                byteNumbers[i] = byteCharacters.charCodeAt(i);
+            }
+            const byteArray = new Uint8Array(byteNumbers);
+            return new Blob([byteArray], { type: 'image/jpeg' });
+        }
+        
+        function showEntryDetail(entryId) {
+            const entry = entries.find(e => e.id === entryId);
+            if (!entry) return;
+            
+            currentEntryId = entryId;
+            
+            const formattedDate = new Date(entry.date).toLocaleDateString('en-US', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            
+            let photosHTML = '';
+            if (entry.photos && entry.photos.length > 0) {
+                photosHTML = `
+                    <div style="margin-top: 20px;">
+                        <div style="font-size: 14px; color: var(--gray); margin-bottom: 10px;">
+                            <i class="fas fa-images"></i> Photos (${entry.photos.length})
+                        </div>
+                        <div style="display: flex; gap: 10px; overflow-x: auto; padding: 10px 0;">
+                            ${entry.photos.map((photo, index) => `
+                                <img src="${photo.url}" 
+                                     style="width: 80px; height: 80px; border-radius: 8px; object-fit: cover; cursor: pointer;"
+                                     onclick="viewPhoto('${photo.url}')"
+                                     title="Click to view">
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            let itemTypesHTML = '';
+            if (entry.itemTypes && entry.itemTypes.length > 0) {
+                itemTypesHTML = `
+                    <div style="margin-top: 15px;">
+                        <div style="font-size: 12px; color: var(--gray); margin-bottom: 5px;">Item Types</div>
+                        <div style="display: flex; flex-wrap: wrap; gap: 5px;">
+                            ${entry.itemTypes.map(type => `
+                                <span class="item-tag ${type.toLowerCase()}">
+                                    ${getItemTypeIcon(type)} ${type}
+                                </span>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('entryDetailContent').innerHTML = `
+                <div style="margin-bottom: 25px;">
+                    <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px;">
+                        <div style="width: 60px; height: 60px; background: linear-gradient(135deg, var(--primary), var(--secondary)); 
+                             border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; font-size: 24px;">
+                            <i class="fas fa-box"></i>
+                        </div>
+                        <div>
+                            <div style="font-size: 20px; font-weight: 600; color: var(--dark);">${entry.programName}</div>
+                            <div style="font-size: 14px; color: var(--gray);">${entry.courierName} Courier</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="background: var(--app-bg); padding: 20px; border-radius: 12px;">
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-bottom: 20px;">
+                        <div>
+                            <div style="font-size: 12px; color: var(--gray); margin-bottom: 5px;">Quantity</div>
+                            <div style="font-size: 18px; font-weight: 600; color: var(--dark);">
+                                <i class="fas fa-boxes" style="color: var(--success); margin-right: 5px;"></i>
+                                ${entry.quantity} items
+                            </div>
+                        </div>
+                        <div>
+                            <div style="font-size: 12px; color: var(--gray); margin-bottom: 5px;">Date</div>
+                            <div style="font-size: 16px; font-weight: 600; color: var(--dark);">
+                                <i class="fas fa-calendar" style="color: var(--primary); margin-right: 5px;"></i>
+                                ${formattedDate}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    ${itemTypesHTML}
+                    
+                    ${entry.notes ? `
+                    <div style="margin-top: 15px;">
+                        <div style="font-size: 12px; color: var(--gray); margin-bottom: 5px;">Notes</div>
+                        <div style="padding: 12px; background: var(--card-bg); border-radius: 8px; border: 1px solid var(--gray-light); font-size: 14px;">
+                            ${entry.notes}
+                        </div>
+                    </div>` : ''}
+                    
+                    ${entry.deliveryAddress ? `
+                    <div style="margin-top: 15px;">
+                        <div style="font-size: 12px; color: var(--gray); margin-bottom: 5px;">Delivery Address</div>
+                        <div style="padding: 12px; background: var(--card-bg); border-radius: 8px; border: 1px solid var(--gray-light); font-size: 14px;">
+                            <i class="fas fa-map-marker-alt" style="color: var(--primary); margin-right: 8px;"></i>
+                            ${entry.deliveryAddress}
+                        </div>
+                    </div>` : ''}
+                    
+                    ${photosHTML}
+                    
+                    <div style="margin-top: 20px; padding-top: 15px; border-top: 1px solid var(--gray-light); font-size: 12px; color: var(--gray);">
+                        Created: ${new Date(entry.createdAt).toLocaleString()}
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('entryDetailModal').classList.add('active');
+        }
+        
+        function getItemTypeIcon(type) {
+            const icons = {
+                'Gift': '🎁',
+                'Books': '📚',
+                'Electronics': '💻',
+                'Clothing': '👕',
+                'Documents': '📄',
+                'Food': '🍎',
+                'Medical': '🏥',
+                'Others': '📦'
+            };
+            return icons[type] || '📦';
+        }
+        
+        function viewPhoto(url) {
+            document.getElementById('viewerImage').src = url;
+            document.getElementById('photoViewerModal').classList.add('active');
+        }
+        
+        function editEntry() {
+            const entry = entries.find(e => e.id === currentEntryId);
+            if (!entry) return;
+            
+            // Populate form with entry data
+            document.getElementById('courierName').value = entry.courierName;
+            document.getElementById('programName').value = entry.programName;
+            document.getElementById('quantity').value = entry.quantity;
+            document.getElementById('entryDate').value = entry.date;
+            document.getElementById('entryNotes').value = entry.notes || '';
+            document.getElementById('deliveryAddress').value = entry.deliveryAddress || '';
+            
+            // Set item types
+            document.querySelectorAll('input[name="itemType"]').forEach(checkbox => {
+                checkbox.checked = entry.itemTypes.includes(checkbox.value);
+            });
+            updateSelectedTags();
+            
+            // Switch to add entry page
+            switchPage('add-entry');
+            closeModal('entryDetailModal');
+            
+            // Remove the old entry
+            entries = entries.filter(e => e.id !== currentEntryId);
+            currentEntryId = null;
+        }
+        
+        function deleteEntry() {
+            if (!confirm('Are you sure you want to delete this entry?')) return;
+            
+            const entry = entries.find(e => e.id === currentEntryId);
+            
+            // Delete photos from storage
+            if (entry.photos && entry.photos.length > 0) {
+                entry.photos.forEach(photo => {
+                    const photoRef = storage.refFromURL(photo.url);
+                    photoRef.delete().catch(console.error);
+                });
+            }
+            
+            // Delete from database
+            database.ref('entries/' + currentUser + '/' + currentEntryId).remove()
+                .then(() => {
+                    entries = entries.filter(e => e.id !== currentEntryId);
+                    renderEntries();
+                    updateDashboard();
+                    renderRecentEntries();
+                    showToast('Entry deleted', 'success');
+                    closeModal('entryDetailModal');
+                    currentEntryId = null;
+                })
+                .catch(error => {
+                    console.error('Error deleting entry:', error);
+                    showToast('Failed to delete entry', 'error');
+                });
+        }
+        
+        // ===== PHOTO HANDLING =====
+        function handlePhotoUpload(event) {
+            const files = event.target.files;
+            if (!files || files.length === 0) return;
+            
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    uploadedPhotos.push({
+                        data: e.target.result,
+                        name: file.name,
+                        type: file.type
+                    });
+                    updatePhotoPreview();
+                };
+                
+                reader.readAsDataURL(file);
+            }
+            
+            // Clear the input
+            event.target.value = '';
+        }
+        
+        function updatePhotoPreview() {
+            const container = document.getElementById('photoPreview');
+            container.innerHTML = '';
+            
+            uploadedPhotos.forEach((photo, index) => {
+                const wrapper = document.createElement('div');
+                wrapper.style.position = 'relative';
+                wrapper.style.display = 'inline-block';
+                
+                const img = document.createElement('img');
+                img.src = photo.data;
+                img.className = 'photo-thumbnail';
+                img.onclick = () => viewPhoto(photo.data);
+                
+                const removeBtn = document.createElement('div');
+                removeBtn.className = 'remove-photo';
+                removeBtn.innerHTML = '<i class="fas fa-times"></i>';
+                removeBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    uploadedPhotos.splice(index, 1);
+                    updatePhotoPreview();
+                };
+                
+                wrapper.appendChild(img);
+                wrapper.appendChild(removeBtn);
+                container.appendChild(wrapper);
+            });
+        }
+        
+        function takePhoto() {
+            document.getElementById('photoUpload').click();
+        }
+        
+        // ===== UI FUNCTIONS =====
+        function switchPage(page, filter = null) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+            
+            // Show selected page
+            document.getElementById(page + '-page').classList.add('active');
+            
+            // Update active nav item
+            document.querySelectorAll('.nav-item').forEach(nav => {
+                if (nav.textContent.includes(getPageName(page))) {
+                    nav.classList.add('active');
+                }
+            });
+            
+            // Update header title
+            document.getElementById('headerTitle').textContent = getPageName(page);
+            
+            // Apply filter if provided
+            if (filter) {
+                filterEntries(filter);
+                if (document.querySelector(`.filter-tab[onclick*="${filter}"]`)) {
+                    document.querySelectorAll('.filter-tab').forEach(tab => tab.classList.remove('active'));
+                    document.querySelector(`.filter-tab[onclick*="${filter}"]`).classList.add('active');
+                }
+            }
+            
+            // Refresh data for specific pages
+            if (page === 'dashboard') {
+                updateDashboard();
+                renderRecentEntries();
+            }
+            
+            // Close keyboard on mobile
+            document.activeElement.blur();
+        }
+        
+        function getPageName(page) {
+            const pages = {
+                'dashboard': 'Courier Inventory',
+                'entries': 'All Entries',
+                'add-entry': 'New Entry',
+                'reports': 'Reports'
+            };
+            return pages[page] || 'Courier Inventory';
+        }
+        
+        function updateSelectedTags() {
+            const container = document.getElementById('selectedTags');
+            const selectedTypes = Array.from(document.querySelectorAll('input[name="itemType"]:checked'))
+                .map(checkbox => checkbox.value);
+            
+            if (selectedTypes.length === 0) {
+                container.innerHTML = '<small style="color: var(--gray);">No item types selected</small>';
+                return;
+            }
+            
+            container.innerHTML = selectedTypes.map(type => `
+                <span class="item-tag ${type.toLowerCase()}">
+                    ${getItemTypeIcon(type)} ${type}
+                </span>
+            `).join('');
+        }
+        
+        // Update checkbox event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('input[name="itemType"]').forEach(checkbox => {
+                checkbox.addEventListener('change', updateSelectedTags);
+            });
+        });
+        
+        function renderEntries() {
+            const container = document.getElementById('entriesList');
+            const searchTerm = document.getElementById('searchInput')?.value.toLowerCase() || '';
+            
+            let filteredEntries = entries.filter(entry => {
+                // Apply search
+                if (searchTerm) {
+                    const searchFields = [
+                        entry.courierName,
+                        entry.programName,
+                        entry.notes || '',
+                        entry.deliveryAddress || ''
+                    ].map(f => f.toLowerCase());
+                    
+                    if (!searchFields.some(field => field.includes(searchTerm))) {
+                        return false;
+                    }
+                }
+                
+                // Apply date filter
+                const entryDate = new Date(entry.date);
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                
+                const startOfWeek = new Date(today);
+                startOfWeek.setDate(today.getDate() - today.getDay());
+                
+                const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+                
+                switch(currentFilter) {
+                    case 'today':
+                        return entryDate.getTime() === today.getTime();
+                    case 'week':
+                        return entryDate >= startOfWeek;
+                    case 'month':
+                        return entryDate >= startOfMonth;
+                    default:
+                        return true;
+                }
+            });
+            
+            // Sort by date (newest first)
+            filteredEntries.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            if (filteredEntries.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <h3>No entries found</h3>
+                        <p>${searchTerm ? 'Try a different search' : 'Create your first entry!'}</p>
+                        ${!searchTerm ? `<button class="btn btn-primary" onclick="switchPage('add-entry')" style="margin-top: 20px;">
+                            <i class="fas fa-plus"></i> Add Entry
+                        </button>` : ''}
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '';
+            filteredEntries.forEach(entry => {
+                const dateObj = new Date(entry.date);
+                const formattedDate = dateObj.toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric'
+                });
+                
+                // Check if entry has photos
+                const hasPhotos = entry.photos && entry.photos.length > 0;
+                
+                html += `
+                    <div class="entry-card" onclick="showEntryDetail('${entry.id}')">
+                        <div class="entry-header">
+                            <div class="entry-title">${entry.programName}</div>
+                            ${hasPhotos ? `<i class="fas fa-camera" style="color: var(--primary);"></i>` : ''}
+                        </div>
+                        
+                        <div class="entry-details">
+                            <div class="detail-item">
+                                <span class="detail-label">Courier</span>
+                                <span class="detail-value">
+                                    <i class="fas fa-truck" style="color: var(--primary);"></i>
+                                    ${entry.courierName}
+                                </span>
+                            </div>
+                            
+                            <div class="detail-item">
+                                <span class="detail-label">Quantity</span>
+                                <span class="detail-value">
+                                    <i class="fas fa-boxes" style="color: var(--success);"></i>
+                                    ${entry.quantity}
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div class="item-type-tags">
+                            ${entry.itemTypes.map(type => `
+                                <span class="item-tag ${type.toLowerCase()}">
+                                    ${getItemTypeIcon(type)} ${type}
+                                </span>
+                            `).join('')}
+                        </div>
+                        
+                        ${entry.notes ? `
+                        <div style="margin: 10px 0; padding: 10px; background: var(--app-bg); border-radius: 8px; font-size: 14px; color: var(--gray);">
+                            <i class="fas fa-sticky-note" style="margin-right: 5px;"></i>
+                            ${entry.notes.substring(0, 60)}${entry.notes.length > 60 ? '...' : ''}
+                        </div>` : ''}
+                        
+                        <div class="entry-footer">
+                            <div class="entry-date">
+                                <i class="fas fa-calendar" style="margin-right: 5px;"></i>
+                                ${formattedDate}
+                            </div>
+                            <div class="entry-actions">
+                                <button class="action-icon" onclick="event.stopPropagation(); showEntryDetail('${entry.id}')">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+        
+        function renderRecentEntries() {
+            const container = document.getElementById('recentEntries');
+            
+            if (entries.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state" style="padding: 30px 20px;">
+                        <i class="fas fa-inbox"></i>
+                        <p>No recent entries</p>
+                        <button class="btn btn-primary" onclick="switchPage('add-entry')" style="margin-top: 20px;">
+                            <i class="fas fa-plus"></i> Create First Entry
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Get 5 most recent entries
+            const recentEntries = [...entries]
+                .sort((a, b) => new Date(b.date) - new Date(a.date))
+                .slice(0, 5);
+            
+            let html = '';
+            recentEntries.forEach(entry => {
+                const dateObj = new Date(entry.date);
+                const formattedDate = dateObj.toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric'
+                });
+                
+                // Get first item type for icon
+                const firstType = entry.itemTypes && entry.itemTypes.length > 0 ? entry.itemTypes[0] : 'Others';
+                
+                html += `
+                    <div class="entry-card" onclick="showEntryDetail('${entry.id}')" style="margin-bottom: 10px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <div style="font-size: 24px; color: var(--primary);">
+                                    ${getItemTypeIcon(firstType)}
+                                </div>
+                                <div>
+                                    <div style="font-weight: 600; color: var(--dark); margin-bottom: 5px;">${entry.programName}</div>
+                                    <div style="font-size: 14px; color: var(--gray);">
+                                        <i class="fas fa-truck" style="margin-right: 5px;"></i>
+                                        ${entry.courierName} • ${entry.quantity} items
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="font-size: 12px; color: var(--gray);">
+                                ${formattedDate}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+        
+        function filterEntries(filter) {
+            currentFilter = filter;
+            renderEntries();
+        }
+        
+        function searchEntries() {
+            renderEntries();
+        }
+        
+        // ===== DASHBOARD FUNCTIONS =====
+        function updateDashboard() {
+            const totalEntries = entries.length;
+            
+            // Count today's entries
+            const today = new Date().toISOString().split('T')[0];
+            const todayEntries = entries.filter(entry => entry.date === today).length;
+            
+            // Count unique couriers
+            const uniqueCouriers = [...new Set(entries.map(entry => entry.courierName))].length;
+            
+            // Count unique item types (flattened)
+            const allItemTypes = entries.flatMap(entry => entry.itemTypes || []);
+            const uniqueItemTypes = [...new Set(allItemTypes)].length;
+            
+            document.getElementById('totalEntries').textContent = totalEntries;
+            document.getElementById('todayEntries').textContent = todayEntries;
+            document.getElementById('courierCount').textContent = uniqueCouriers;
+            document.getElementById('itemTypeCount').textContent = uniqueItemTypes;
+        }
+        
+        // ===== UTILITY FUNCTIONS =====
+        function generateId() {
+            return 'entry_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        }
+        
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+                ${message}
+            `;
+            
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+        
+        function showLoading(containerId) {
+            const container = document.getElementById(containerId);
+            if (container) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 40px;">
+                        <div class="loading" style="width: 40px; height: 40px; margin: 0 auto 20px;"></div>
+                        <p style="color: var(--gray);">Loading...</p>
+                    </div>
+                `;
+            }
+        }
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+        
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            showToast(`${newTheme === 'dark' ? 'Dark' : 'Light'} mode enabled`, 'success');
+        }
+        
+        function showSyncStatus() {
+            showToast('Cloud sync is active', 'info');
+        }
+        
+        function exportData() {
+            const dataStr = JSON.stringify(entries, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `courier_inventory_${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            showToast('Data exported successfully!', 'success');
+        }
+        
+        function showByCourier() {
+            switchPage('reports');
+        }
+        
+        function showByItemType() {
+            switchPage('reports');
+        }
+        
+        function showCourierReport() {
+            alert('Courier report feature');
+        }
+        
+        function showProgramReport() {
+            alert('Program report feature');
+        }
+        
+        function showItemTypeReport() {
+            alert('Item type report feature');
+        }
+        
+        function showDateReport() {
+            alert('Date report feature');
+        }
+        
+        function setupEventListeners() {
+            // Form submission prevention
+            document.getElementById('entryForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                saveEntry();
+            });
+        }
+    </script>
+    
+    <!-- Service Worker Registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').then(registration => {
+                    console.log('ServiceWorker registered:', registration.scope);
+                }).catch(error => {
+                    console.log('ServiceWorker registration failed:', error);
+                });
+            });
+        }
+    </script>
+</body>
+</html>

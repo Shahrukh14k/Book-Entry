@@ -1,0 +1,33 @@
+{
+  "name": "Courier Inventory",
+  "short_name": "CourierInv",
+  "description": "Mobile Courier Inventory with Photos & Cloud Sync",
+  "start_url": "./courier_inventory.html",
+  "display": "standalone",
+  "background_color": "#3b82f6",
+  "theme_color": "#3b82f6",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://cdn.jsdelivr.net/npm/emoji-datasource-apple/img/apple/64/1f4e6.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://cdn.jsdelivr.net/npm/emoji-datasource-apple/img/apple/64/1f4e6.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["business", "productivity"],
+  "shortcuts": [
+    {
+      "name": "New Entry",
+      "short_name": "Add",
+      "description": "Create new courier entry",
+      "url": "./courier_inventory.html?page=add-entry"
+    }
+  ]
+}
